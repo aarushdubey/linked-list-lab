@@ -62,7 +62,22 @@ export const VisualizerPage = () => {
     const handleOperation = (op, value, index) => {
         if (isAnimating) return; // Block new ops while animating
 
-        const generator = list[op] ? list[op](value, index ? parseInt(index) : undefined) : null;
+        const idx = index ? parseInt(index) : undefined;
+
+        if ((op === 'insertAtIndex' || op === 'deleteAtIndex') && idx === undefined) {
+            console.error("Index is required for this operation");
+            return;
+        }
+
+        let generator;
+
+        if (op === 'insertAtIndex') {
+            generator = list[op](idx, value);
+        } else if (op === 'deleteAtIndex') {
+            generator = list[op](idx);
+        } else {
+            generator = list[op] ? list[op](value) : null;
+        }
         if (!generator) {
             console.error(`Operation ${op} not found`);
             return;
